@@ -1,78 +1,23 @@
-﻿
 using HousingCRM.App.Data;
 using HousingCRM.App.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace HousingCRM.App.Repositories;
 
-public class RequestRepository
+public class RequestRepository(AppDbContext db)
 {
-    private readonly AppDbContext _context;
-
-    public RequestRepository(AppDbContext context)
+    public Task<List<Request>> GetAllAsync(string? status, int? employeeId)
     {
-        _context = context;
+        var query = db.Requests.AsNoTracking();
+        if (status != null) query = query.Where(r => r.Status == status);
+        if (employeeId != null) query = query.Where(r => r.EmployeeId == employeeId);
+        return query.OrderByDescending(r => r.Id).ToListAsync();
     }
 
-    // Получение всех обращений
-    public async Task<List<Request>> GetAllAsync()
-    {
-        return await _context.Requests
-            .AsNoTracking()
-            .ToListAsync();
-    }
+    public Task<Request?> GetByIdAsync(int id) =>
+        db.Requests.SingleOrDefaultAsync(r => r.Id == id);
 
-    // Получение обращения по ID
-    public async Task<Request?> GetByIdAsync(int id)
-    {
-        return await _context.Requests
-            .AsNoTracking()
-            .FirstOrDefaultAsync(r => r.Id == id);
-    }
-
-    // Создание нового обращения
-    public async Task<Request> AddAsync(Request request)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-
-        _context.Requests.Add(request);
-        await _context.SaveChangesAsync();
-
-        return request;
-    }
-
-    // Обновление обращения
-    public async Task<bool> UpdateAsync(
-        int id,
-        string title,
-        string description,
-        string status)
-    {
-        var request = await _context.Requests.FindAsync(id);
-
-        if (request == null)
-            return false;
-
-        request.Title = title;
-        request.Description = description;
-        request.Status = status;
-
-        await _context.SaveChangesAsync();
-
-        return true;
-    }
-
-    // Удаление обращения
-    public async Task<bool> DeleteAsync(int id)
-    {
-        var request = await _context.Requests.FindAsync(id);
-
-        if (request == null)
-            return false;
-
-        _context.Requests.Remove(request);
-        await _context.SaveChangesAsync();
-
-        return true;
-    }
+    public void Add(Request request) => db.Requests.Add(request);
+    public void Delete(Request request) => db.Requests.Remove(request);
+    public Task SaveAsync() => db.SaveChangesAsync();
 }

@@ -1,4 +1,4 @@
-﻿
+
 namespace HousingCRM.App.Models;
 
 public class Request
@@ -6,7 +6,8 @@ public class Request
     public int Id { get; set; }
     public string Title { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public string Status { get; set; } = "Новое";
+    [System.ComponentModel.DataAnnotations.ConcurrencyCheck]
+    public string Status { get; set; } = RequestStatus.New;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public string? MaxMessageId { get; set; }
 

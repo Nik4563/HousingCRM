@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "HousingCRM": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "launchUrl": "api/requests",
+      "applicationUrl": "http://localhost:5000"
+    }
+  }
+}
